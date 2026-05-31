@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veritas AI | Fake News Detection System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Animated motion background elements -->
+    <div class="mesh-gradient"></div>
+    <div class="mesh-glow-1 animated-blob-1"></div>
+    <div class="mesh-glow-2 animated-blob-2"></div>
+    <div class="mesh-glow-3 animated-blob-3"></div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-header sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <span class="logo-icon me-2"><i class="bi bi-shield-shaded"></i></span>
+                <span class="brand-text">VERITAS<span class="text-accent">.AI</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link active" href="#detector"><i class="bi bi-cpu me-1"></i> Detector</a></li>
+                    
+                   
+                    <!-- Light / Dark Mode Toggle -->
+                    <li class="nav-item ms-lg-2">
+                        <button id="theme-toggle" class="btn btn-theme-toggle rounded-circle d-flex align-items-center justify-content-center" title="Toggle Light/Dark Theme">
+                            <i id="theme-icon" class="bi bi-sun-fill text-warning"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container my-5">
+        <!-- Hero Section -->
+        <header class="text-center mb-5 text-white hero-section">
+            <h1 class="hero-title">Fake News Detection <br><span class="gradient-text">Using Machine Learning</span></h1>
+            <p class="hero-subtitle mx-auto">
+                An advanced natural language processing platform that benchmarks state-of-the-art ML models to evaluate the authenticity of news articles and URLs in real-time.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <span class="badge badge-meta"><i class="bi bi-check-circle-fill text-success me-1"></i> Accuracy: {{ accuracy }}</span>
+                <span class="badge badge-meta"><i class="bi bi-shield-check text-cyan me-1"></i> Precision: {{ precision }}</span>
+                <span class="badge badge-meta"><i class="bi bi-lightning-fill text-warning me-1"></i> F1 Score: {{ f1_score }}</span>
+            </div>
+        </header>
+
+        <!-- Section: Detector -->
+        <section id="detector" class="mb-5">
+            <div class="row g-4 justify-content-center">
+                <!-- Left: Text Area Form Input -->
+                <div class="col-lg-7">
+                    <div class="glass-card h-100">
+                        <div class="card-header-custom d-flex justify-content-between align-items-center">
+                            <h3 class="card-title-custom"><i class="bi bi-terminal-fill text-accent me-2"></i>Analyze News or URL</h3>
+                            <button id="clear-btn" class="btn btn-sm btn-outline-light rounded-pill px-3 opacity-75 hover-opacity-100">
+                                <i class="bi bi-trash3 me-1"></i> Clear
+                            </button>
+                        </div>
+                        <div class="card-body-custom mt-3">
+                            <p class="text-muted-custom mb-3">Paste the full text of the news article, title, statement, or a website URL below. The system will pre-process the text (or crawl the URL), vectorize it using TF-IDF, and apply our optimized machine learning model for prediction.</p>
+                            <form id="prediction-form" class="mt-2">
+                                <div class="form-group mb-4">
+                                    <textarea id="news-text" class="form-control custom-textarea" rows="8" placeholder="Enter article text or website URL here (minimum 5 characters)..." required></textarea>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" id="submit-btn" class="btn btn-gradient btn-lg py-3 rounded-3 font-semibold">
+                                        <span id="btn-text"><i class="bi bi-shield-fill-check me-2"></i> Verify Authenticity</span>
+                                        <div id="btn-spinner" class="spinner-border spinner-border-sm text-white d-none" role="status"></div>
+                                    </button>
+                                </div>
+                            </form>
+                            <!-- Sample text prompts for quick testing -->
+                            <div class="mt-4">
+                                <span class="d-block text-muted-custom small mb-2"><i class="bi bi-lightbulb me-1"></i> Quick Test Samples:</span>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="btn btn-sm btn-sample sample-real" type="button">
+                                        <i class="bi bi-check-circle me-1"></i> Sample Real News
+                                    </button>
+                                    <button class="btn btn-sm btn-sample sample-fake" type="button">
+                                        <i class="bi bi-x-circle me-1"></i> Sample Fake News
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Prediction Results Interface -->
+                <div class="col-lg-5">
+                    <div class="glass-card h-100 d-flex flex-column justify-content-between" id="results-card">
+                        <!-- Initial Placeholder State -->
+                        <div id="results-placeholder" class="text-center my-auto py-5">
+                            <div class="pulse-icon mb-4">
+                                <i class="bi bi-arrow-right-circle text-accent"></i>
+                            </div>
+                            <h4 class="text-white fw-semibold">Awaiting Verification</h4>
+                            <p class="text-muted-custom px-4 max-w-300 mx-auto mt-2">
+                                Enter the news text or URL on the left and click "Verify Authenticity" to review prediction metrics and confidence.
+                            </p>
+                        </div>
+
+                        <!-- Results Loading State -->
+                        <div id="results-loading" class="text-center my-auto py-5 d-none">
+                            <div class="analyzer-animation mb-4">
+                                <div class="dot-spin"></div>
+                            </div>
+                            <h4 class="text-white fw-semibold">Analyzing Linguistics...</h4>
+                            <p class="text-muted-custom mt-2">
+                                Crawling website (if URL), preprocessing characters, applying TF-IDF vectorization, and generating model inference.
+                            </p>
+                        </div>
+
+                        <!-- Structured Analysis Results Panel (Matching User Image Layout) -->
+                        <div id="results-content" class="d-none h-100 d-flex flex-column justify-content-between">
+                            <div class="results-inner-scroll">
+                                <h4 class="results-title-bar text-center mb-4">📝 Analysis Result:</h4>
+                                
+                                <div class="row mb-3 align-items-start">
+                                    <div class="col-3 font-bold text-white fs-label">Claim:</div>
+                                    <div class="col-9 text-muted-custom fs-value text-break" id="result-claim-text">
+                                        Loading claim...
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3 align-items-center">
+                                    <div class="col-3 font-bold text-white fs-label">Verdict:</div>
+                                    <div class="col-9 fs-value font-bold" id="result-verdict-text">
+                                        Likely True
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3 align-items-start">
+                                    <div class="col-3 font-bold text-white fs-label">Reason:</div>
+                                    <div class="col-9 text-muted-custom fs-value" id="result-reason-text">
+                                        Loading explanation...
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3 align-items-start">
+                                    <div class="col-3 font-bold text-white fs-label">Sources:</div>
+                                    <div class="col-9 fs-value d-flex flex-column gap-1" id="result-sources-list">
+                                        <!-- Will populate with links -->
+                                    </div>
+                                </div>
+
+                                <div class="row mb-4 align-items-center">
+                                    <div class="col-3 font-bold text-white fs-label">Confidence:</div>
+                                    <div class="col-9 fs-value text-accent font-bold" id="result-confidence-text">
+                                        90/100
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Copy Result Button (Green and interactive matching style) -->
+                            <div class="pt-3 border-top border-secondary-subtle">
+                                <button id="copy-btn" class="btn btn-copy w-100 py-2.5 rounded-3 d-flex align-items-center justify-content-center gap-2 font-semibold">
+                                    <i class="bi bi-clipboard-check"></i> <span id="copy-btn-text">Copy Result</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: System Architecture -->
+        
+    </div>
+
+    <!-- Footer -->
+    <footer class="glass-footer text-center py-4 mt-5 text-white-50">
+        <div class="container">
+            <p class="mb-1">&copy; 2026 Veritas AI - Fake News Detection System</p>
+            <p class="xsmall text-muted">Created for NTCC College Project Submission | Guided by Computer Science & Machine Learning Department</p>
+            <div class="d-flex justify-content-center gap-3 mt-2">
+                <a href="#detector" class="text-white-50 hover-text-accent text-decoration-none small"><i class="bi bi-cpu"></i> Detector</a>
+               
+            
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JavaScript Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core App Integration JS -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
